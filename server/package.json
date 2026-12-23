@@ -1,0 +1,2 @@
+{"name":"finflow-server","type":"module","scripts":{"start":"node index.js"},
+"dependencies":{"cors":"^2.8.5","express":"^4.21.0","firebase-admin":"^13.0.0"}}
