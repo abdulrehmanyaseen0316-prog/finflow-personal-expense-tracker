@@ -10,17 +10,23 @@ export default async function handler(req, res) {
   if (route === 'health') {
     const value = process.env.FIREBASE_SERVICE_ACCOUNT;
     if (!value) return sendJson(503, { error: 'Firebase is not configured.' });
+    let credential;
+    try {
+      credential = JSON.parse(value);
+    } catch (error) {
+      console.error('Firebase service account JSON is invalid:', error.name);
+      return sendJson(500, { error: 'Firebase service account must be valid JSON.' });
+    }
+    if (!credential.project_id || !credential.client_email || !credential.private_key) {
+      return sendJson(500, { error: 'Firebase credentials are incomplete.' });
+    }
     try {
       const { cert } = await import('firebase-admin/app');
-      const credential = JSON.parse(value);
-      if (!credential.project_id || !credential.client_email || !credential.private_key) {
-        return sendJson(500, { error: 'Firebase credentials are incomplete.' });
-      }
       cert(credential);
       return sendJson(200, { status: 'ok', firebaseConfigured: true });
     } catch (error) {
-      console.error('Firebase health check failed:', error.name);
-      return sendJson(500, { error: 'Firebase credentials are invalid.' });
+      console.error('Firebase private key validation failed:', error.name);
+      return sendJson(500, { error: 'Firebase private key could not be validated.' });
     }
   }
 
