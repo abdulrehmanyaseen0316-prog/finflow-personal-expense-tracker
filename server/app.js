@@ -3,12 +3,11 @@ import cors from 'cors';
 import { readFileSync } from 'fs';
 import { initializeApp, cert } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
+import { parseServiceAccount } from './credentials.js';
 
 function loadCredential() {
-  const serialized = process.env.FIREBASE_SERVICE_ACCOUNT_BASE64
-    ? Buffer.from(process.env.FIREBASE_SERVICE_ACCOUNT_BASE64, 'base64').toString('utf8')
-    : process.env.FIREBASE_SERVICE_ACCOUNT;
-  if (serialized) return JSON.parse(serialized);
+  const configured = process.env.FIREBASE_SERVICE_ACCOUNT_BASE64 || process.env.FIREBASE_SERVICE_ACCOUNT;
+  if (configured) return parseServiceAccount(configured);
   if (process.env.VERCEL) throw new Error('Firebase service-account credentials must be set in the Vercel project environment.');
   return JSON.parse(readFileSync(new URL('./serviceAccountKey.json', import.meta.url)));
 }
