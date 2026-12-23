@@ -5,8 +5,11 @@ import { initializeApp, cert } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 
 function loadCredential() {
-  if (process.env.FIREBASE_SERVICE_ACCOUNT) return JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
-  if (process.env.VERCEL) throw new Error('FIREBASE_SERVICE_ACCOUNT must be set in the Vercel project environment.');
+  const serialized = process.env.FIREBASE_SERVICE_ACCOUNT_BASE64
+    ? Buffer.from(process.env.FIREBASE_SERVICE_ACCOUNT_BASE64, 'base64').toString('utf8')
+    : process.env.FIREBASE_SERVICE_ACCOUNT;
+  if (serialized) return JSON.parse(serialized);
+  if (process.env.VERCEL) throw new Error('Firebase service-account credentials must be set in the Vercel project environment.');
   return JSON.parse(readFileSync(new URL('./serviceAccountKey.json', import.meta.url)));
 }
 

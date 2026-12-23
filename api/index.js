@@ -8,7 +8,9 @@ export default async function handler(req, res) {
   const route = requestUrl.searchParams.get('path');
 
   if (route === 'health') {
-    const value = process.env.FIREBASE_SERVICE_ACCOUNT;
+    const value = process.env.FIREBASE_SERVICE_ACCOUNT_BASE64
+      ? Buffer.from(process.env.FIREBASE_SERVICE_ACCOUNT_BASE64, 'base64').toString('utf8')
+      : process.env.FIREBASE_SERVICE_ACCOUNT;
     if (!value) return sendJson(503, { error: 'Firebase is not configured.' });
     let credential;
     try {
