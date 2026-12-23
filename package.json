@@ -1,0 +1,15 @@
+{
+  "name": "finflow-app",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace finflow-client"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
